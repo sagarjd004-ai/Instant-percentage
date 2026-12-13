@@ -4,7 +4,7 @@ function PrivacyPolicy() {
     <div className="legal-page">
       <h1>Privacy Policy</h1>
 
-      <p><strong>Effective date:</strong> [Insert launch date]</p>
+      <p><strong>Effective date:</strong> 13 December 2026</p>
 
       <h2>1. Introduction</h2>
       <p>

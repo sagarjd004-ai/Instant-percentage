@@ -5,7 +5,7 @@ function CookieAdvertisingPolicy() {
       <h1>Cookie &amp; Advertising Disclosure</h1>
 
       <p>
-        <strong>Effective date:</strong> 11 December 2026
+        <strong>Effective date:</strong> 13 December 2026
       </p>
 
       <h2>1. Introduction</h2>

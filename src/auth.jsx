@@ -261,231 +261,103 @@ async function handleDeleteAccount(event) {
   fetchProfile();
 }, [user]);
 
-  return (
-    <div className="auth-container">
-      <h2>{user ? "Your Account" : mode === "signup" ? "Student Sign Up" : "Student Login"}</h2>
+  
+return (
+  <div className="auth-container auth-minimal">
+    <h2 className="auth-main-title">
+      {user
+        ? "Your Account"
+        : resetMode
+          ? "Reset Password"
+          : mode === "signup"
+            ? "Create Account"
+            : "Welcome Back"}
+    </h2>
 
-      {user ? (
-        <>
-          <p>Signed in as: {user.email}</p>
-           {profileLoading ? (
-    <p>Loading profile...</p>
-  ) : (
-    <>
-     {editMode ? (
-  <form onSubmit={handleProfileUpdate}>
-    <label htmlFor="new-display-name">Update Your Name</label>
+    {!user ? (
+      resetMode ? (
+        <form className="auth-form" onSubmit={handlePasswordReset}>
+          <p className="auth-subtitle">
+            Enter your registered email to receive a password reset link.
+          </p>
 
-    <input
-      id="new-display-name"
-      type="text"
-      value={newDisplayName}
-      onChange={(event) => setNewDisplayName(event.target.value)}
-      required
-      style={{
-        display: "block",
-        width: "100%",
-        boxSizing: "border-box",
-        margin: "8px 0 16px",
-        padding: "10px",
-      }}
-    />
+          <div className="auth-field">
+            <input
+              id="reset-email"
+              type="email"
+              placeholder="Email address"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
 
-    <button type="submit" disabled={loading}>
-      {loading ? "Saving..." : "Save Changes"}
-    </button>
-
-    <button
-      type="button"
-      onClick={() => {
-        setEditMode(false);
-        setMessage("");
-      }}
-    >
-      Cancel
-    </button>
-  </form>
-) : (
-  <>
-    <p>
-      <strong>Student Name:</strong>{" "}
-      {profile?.display_name || "Name not added yet"}
-    </p>
-
-    <button
-      type="button"
-      onClick={() => {
-        setNewDisplayName(profile?.display_name || "");
-        setEditMode(true);
-        setMessage("");
-      }}
-    >
-      Edit Profile
-    </button>
-  </>
-)}
-
-      <p>
-        <strong>Email:</strong> {user.email}
-      </p>
-
-      <p>
-        <strong>Account Created:</strong>{" "}
-        {profile?.created_at
-          ? new Date(profile.created_at).toLocaleDateString()
-          : "Not available"}
-      </p>
-    </>
-  )}
-
-              <button className="auth-action-button signout-button" onClick={handleLogout} disabled={loading}>
-            {loading ? "Please wait..." : "Sign Out"}
+          <button className="auth-primary-button" type="submit" disabled={loading}>
+            {loading ? "Please wait..." : "Send Reset Email"}
           </button>
 
           <button
-  type="button"
-  className="delete-account-button"
-  onClick={() => {
-    setShowDeleteForm(true);
-    setDeletePassword("");
-    setMessage("");
-  }}
-  disabled={loading}
->
-  Delete Account
-</button>
-
-{showDeleteForm && (
-  <form onSubmit={handleDeleteAccount} style={{ marginTop: "20px" }}>
-    <h3>Confirm Account Deletion</h3>
-  <p>
-  Deleting your account is permanent. You will lose access to your
-  account and profile. Your community questions and answers may
-  remain visible anonymously. Your submitted practice solutions
-  may also remain anonymously. This action cannot be undone.
-  </p>
-
-    <label htmlFor="delete-password">Current Password</label>
-
-    <input
-      id="delete-password"
-      type="password"
-      value={deletePassword}
-      onChange={(event) => setDeletePassword(event.target.value)}
-      required
-      autoComplete="current-password"
-      style={{
-        display: "block",
-        width: "100%",
-        boxSizing: "border-box",
-        margin: "8px 0 16px",
-        padding: "10px",
-      }}
-    />
-
-    <button type="submit" disabled={loading}>
-      {loading ? "Deleting..." : "Confirm Delete Account"}
-    </button>
-
-    <button
-      type="button"
-      onClick={() => {
-        setShowDeleteForm(false);
-        setDeletePassword("");
-        setMessage("");
-      }}
-      disabled={loading}
-    >
-      Cancel
-    </button>
-  </form>
-)}
-        </>
+            className="auth-text-button"
+            type="button"
+            onClick={() => {
+              setResetMode(false);
+              setMessage("");
+            }}
+          >
+            Back to Sign In
+          </button>
+        </form>
       ) : (
-        <>
-      
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <p className="auth-subtitle">
+            {mode === "signup"
+              ? "Join Instant Percentage and start learning."
+              : "Sign in to continue your learning."}
+          </p>
 
-  {resetMode ? (
-  <form onSubmit={handlePasswordReset}>
-    <h3>Reset Your Password</h3>
-     <label htmlFor="reset-email">Enter your registered email</label>
-    <input
-      id="reset-email"
-      type="email"
-      value={email}
-      onChange={(event) => setEmail(event.target.value)}
-      required
-      style={{
-        display: "block",
-        width: "100%",
-        boxSizing: "border-box",
-        margin: "8px 0 16px",
-        padding: "10px",
-      }}
-    />
-
-    <button className="auth-action-button" type="submit" disabled={loading}>
-      {loading ? "Please wait..." : "Send Reset email"}
-    </button>
-
-    <button
-      type="button"
-      onClick={() => {
-        setResetMode(false);
-        setMessage("");
-      }}
-    >
-      Back to Sign In
-    </button>
-  </form>
-  ) : (
-
-  <form onSubmit={handleSubmit}>
           {mode === "signup" && (
-  <>
-    <label htmlFor="student-name">Your Name</label>
-          <input
-      id="student-name"
-      type="text"
-      placeholder="Enter your name"
-      value={displayName}
-      onChange={(event) => setDisplayName(event.target.value)}
-      required
-      style={{
-        display: "block",
-        width: "100%",
-        boxSizing: "border-box",
-        margin: "8px 0 16px",
-        padding: "10px",
-      }}
-    />
-  </>
-)}
+            <div className="auth-field">
+              <input
+                id="student-name"
+                type="text"
+                placeholder="Your name"
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+                required
+              />
+            </div>
+          )}
 
-          <label htmlFor="student-email">Email address</label>
-          <input
-            id="student-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-            style={{ display: "block", width: "100%", boxSizing: "border-box", margin: "8px 0 16px", padding: "10px" }}
-          />
+          <div className="auth-field">
+            <input
+              id="student-email"
+              type="email"
+              placeholder="Email address"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
 
-          <label htmlFor="student-password">Password</label>
-          <input
-            id="student-password"
-            type="password"
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            minLength={6}
-            required
-            style={{ display: "block", width: "100%", boxSizing: "border-box", margin: "8px 0 16px", padding: "10px" }}
-          />
+          <div className="auth-field">
+            <input
+              id="student-password"
+              type="password"
+              placeholder="Password"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              minLength={6}
+              required
+            />
+          </div>
 
-          <button type="submit" disabled={loading}>
+          <button
+            className="auth-primary-button"
+            type="submit"
+            disabled={loading}
+          >
             {loading
               ? "Please wait..."
               : mode === "signup"
@@ -493,61 +365,191 @@ async function handleDeleteAccount(event) {
                 : "Sign In"}
           </button>
 
-          <div style={{ textAlign: "center", margin: "18px 0" }}>
-  <p>Or</p>
+          <div className="auth-divider">
+            <span>or</span>
+          </div>
 
-  <button
-    type="button"
-    onClick={handleGoogleSignIn}
-    disabled={loading}
-    style={{
-      width: "100%",
-      padding: "12px",
-      background: "#ffffff",
-      color: "#333333",
-      border: "1px solid #d1d5db",
-      borderRadius: "6px",
-      cursor: "pointer",
-      fontWeight: "600",
-    }}
-  >
-    Continue with Google
-  </button>
-  </div>
-          
+          <button
+            className="auth-google-button"
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={loading}
+          >
+            Continue with Google
+          </button>
+
           {mode === "login" && (
-  <p>
-    <button
-      type="button"
-      onClick={() => {
-        setResetMode(true);
-        setMessage("");
-      }}
-    >
-      Forgot Password?
-    </button>
-  </p>
-)}
-          <p>
+            <button
+              className="auth-text-button auth-forgot-button"
+              type="button"
+              onClick={() => {
+                setResetMode(true);
+                setMessage("");
+              }}
+            >
+              Forgot Password?
+            </button>
+          )}
+
+          <p className="auth-switch-text">
             {mode === "signup"
-              ? "Already registered?"
-              : "Don't have an account?"}{" "}
-            <button className="auth-toggle-button" type="button"
+              ? "Already have an account?"
+              : "Don't have an account?"}
+            {" "}
+            <button
+              className="auth-toggle-button"
+              type="button"
               onClick={() => {
                 setMode(mode === "signup" ? "login" : "signup");
                 setMessage("");
-                 setDisplayName("");
+                setDisplayName("");
               }}
             >
               {mode === "signup" ? "Sign In" : "Sign Up"}
             </button>
           </p>
-               </form>
-        )}
-        </>
-      )}
+        </form>
+      )
+    ) : (
+      <div className="auth-account-area">
+        <p>Signed in as: {user.email}</p>
 
-      {message && <p role="status">{message}</p>}
-    </div>
-  );
-}
+        {profileLoading ? (
+          <p>Loading profile...</p>
+        ) : (
+          <>
+            {editMode ? (
+              <form className="auth-form" onSubmit={handleProfileUpdate}>
+                <div className="auth-field">
+                  <input
+                    id="new-display-name"
+                    type="text"
+                    placeholder="Update your name"
+                    value={newDisplayName}
+                    onChange={(event) => setNewDisplayName(event.target.value)}
+                    required
+                  />
+                </div>
+
+                <button className="auth-primary-button" type="submit" disabled={loading}>
+                  {loading ? "Saving..." : "Save Changes"}
+                </button>
+
+                <button
+                  className="auth-text-button"
+                  type="button"
+                  onClick={() => {
+                    setEditMode(false);
+                    setMessage("");
+                  }}
+                >
+                  Cancel
+                </button>
+              </form>
+            ) : (
+              <>
+                <p>
+                  <strong>Student Name:</strong>{" "}
+                  {profile?.display_name || "Name not added yet"}
+                </p>
+
+                <button
+                  className="auth-text-button"
+                  type="button"
+                  onClick={() => {
+                    setNewDisplayName(profile?.display_name || "");
+                    setEditMode(true);
+                    setMessage("");
+                  }}
+                >
+                  Edit Profile
+                </button>
+              </>
+            )}
+
+            <p>
+              <strong>Email:</strong> {user.email}
+            </p>
+
+            <p>
+              <strong>Account Created:</strong>{" "}
+              {profile?.created_at
+                ? new Date(profile.created_at).toLocaleDateString()
+                : "Not available"}
+            </p>
+          </>
+        )}
+
+        <button
+          className="auth-primary-button"
+          onClick={handleLogout}
+          disabled={loading}
+        >
+          {loading ? "Please wait..." : "Sign Out"}
+        </button>
+
+        <button
+          type="button"
+          className="delete-account-button"
+          onClick={() => {
+            setShowDeleteForm(true);
+            setDeletePassword("");
+            setMessage("");
+          }}
+          disabled={loading}
+        >
+          Delete Account
+        </button>
+
+        {showDeleteForm && (
+          <form className="auth-form" onSubmit={handleDeleteAccount}>
+            <h3>Confirm Account Deletion</h3>
+
+            <p>
+              Deleting your account is permanent. You will lose access to your
+              account and profile. Your community questions and answers may
+              remain visible anonymously. Your submitted practice solutions
+              may also remain anonymously. This action cannot be undone.
+            </p>
+
+            <div className="auth-field">
+              <input
+                id="delete-password"
+                type="password"
+                placeholder="Current password"
+                value={deletePassword}
+                onChange={(event) => setDeletePassword(event.target.value)}
+                required
+                autoComplete="current-password"
+              />
+            </div>
+
+            <button className="delete-account-button" type="submit" disabled={loading}>
+              {loading ? "Deleting..." : "Confirm Delete Account"}
+            </button>
+
+            <button
+              className="auth-text-button"
+              type="button"
+              onClick={() => {
+                setShowDeleteForm(false);
+                setDeletePassword("");
+                setMessage("");
+              }}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+          </form>
+        )}
+      </div>
+    )}
+
+    {message && (
+      <p className="auth-message" role="status">
+        {message}
+      </p>
+    )}
+  </div>
+);
+};

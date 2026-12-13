@@ -201,9 +201,16 @@ function App() {
         <div>
  
       <header className="site-header">
-        <div className="header-content">
-          <h1>Instant percentage</h1>
+      <div className="header-content">
+      <img
+      src="/instant-percentage-logo.png"
+      alt="Instant Percentage"
+      className="site-logo"
+     />
 
+     <div className="header-tagline">
+      <h2>Instant Percentage</h2>
+     </div>
           <p>
             Calculate percentages, discounts, tax, marks
             and more with simple step-by-step solutions.

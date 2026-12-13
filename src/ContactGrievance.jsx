@@ -6,7 +6,7 @@ function ContactGrievance() {
 
       <p>
         We welcome questions, feedback and complaints about
-        Percentage Solver. You can contact us using the details
+        instant percentage. You can contact us using the details
         below.
       </p>
 
@@ -15,14 +15,18 @@ function ContactGrievance() {
         For questions about calculators, educational content,
         accounts or website features, contact:
       </p>
-      <p>Email: [Insert official contact email]</p>
+      <p>
+      Email: <a href="mailto:instantpercentage.contact@gmail.com">instantpercentage.contact@gmail.com</a>
+      </p>
 
       <h2>2. Privacy Complaints</h2>
       <p>
         If you have concerns about the collection, use or storage
         of your personal information, you may contact us at:
       </p>
-      <p>Email: [Insert privacy contact email]</p>
+      <p>
+      Email: <a href="mailto:instantpercentage.contact@gmail.com">instantpercentage.contact@gmail.com</a>
+      </p>
 
       <h2>3. Community Content Complaints</h2>
       <p>
@@ -48,9 +52,9 @@ function ContactGrievance() {
         Where required under applicable law, the designated
         Grievance Officer's details will be published here.
       </p>
-      <p>Name: [Insert Grievance Officer's name]</p>
-      <p>Email: [Insert Grievance Officer's email]</p>
-      <p>Address: [Insert official correspondence address, if required]</p>
+      <p>Name: [sagar jadhav]</p>
+      <p>Email: [instantpercentage.contact@gmail.com]</p>
+      
 
       <h2>6. Complaint Handling</h2>
       <p>
@@ -62,12 +66,14 @@ function ContactGrievance() {
 
       <h2>7. Contact Details</h2>
       <p>
-        Website: Percentage Solver
+        Website:Instant Percentage 
       </p>
-      <p>Email: [Insert official contact email]</p>
+      <p>
+      Email: <a href="mailto:instantpercentage.contact@gmail.com">instantpercentage.contact@gmail.com</a>
+      </p>
 
       <p>
-        We aim to make Percentage Solver a safe, respectful
+        We aim to make instant percentage a safe, respectful
         and useful educational platform for everyone.
       </p>
     </div>

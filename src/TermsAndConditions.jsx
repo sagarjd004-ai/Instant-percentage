@@ -275,8 +275,11 @@ function TermsAndConditions() {
         <strong>Website:</strong> Instant Percentage
       </p>
       <p>
-        <strong>Email:</strong> [Insert official contact email before launch]
-      </p>
+  <strong>Email:</strong>{" "}
+  <a href="mailto:instantpercentage.contact@gmail.com">
+    instantpercentage.contact@gmail.com
+  </a>
+</p>
     </div>
   );
 }

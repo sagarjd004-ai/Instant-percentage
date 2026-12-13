@@ -50,16 +50,16 @@ function CommunityGuidelines() {
 
       <h2>6. Content Moderation</h2>
       <p>
-        Percentage Solver may review, hide or remove content
+        Instant Percentage may review, hide or remove content
         that violates these guidelines or applicable law.
         Repeated or serious violations may result in account
-        restrictions or suspension.
+        restrictions or suspension, subject to applicable law.
       </p>
 
-      <h2>7. Report a Concern</h2>
+      <h2>7. Contact Us About a Concern</h2>
       <p>
         If you encounter inappropriate or harmful content,
-        contact us at [Insert official contact email].
+        please contact us through our Contact &amp; Grievance page.
       </p>
 
       <h2>8. Our Goal</h2>

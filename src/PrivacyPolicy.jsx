@@ -136,24 +136,28 @@ function PrivacyPolicy() {
         other people use information they can publicly access.
       </p>
 
-      <h2>7. Children's Privacy</h2>
-      <p>
-        Instant Percentage is an educational website intended
-        for students and other learners, including users under
-        the age of 18.
-      </p>
-      <p>
-        We aim to collect only information reasonably necessary
-        to provide our services. Users should avoid sharing
-        sensitive personal information in public areas.
-      </p>
-      <p>
-        Where applicable law requires parental or guardian
-        consent for processing a child's personal information,
-        we will follow the applicable requirements.
-        Parents or guardians may contact us with privacy
-        concerns or requests relating to a child's information.
-      </p>
+       <h2>7. Children's Privacy</h2>
+<p>
+  Instant Percentage is an educational website intended
+  for students and other learners, including users under
+  the age of 18.
+</p>
+<p>
+  We collect account information such as email addresses
+  and display names to provide our website services.
+  We encourage students not to share sensitive personal
+  information in public questions, answers or other
+  community submissions.
+</p>
+<p>
+  Parents and guardians who have concerns about a child's
+  personal information may contact us through our
+  Contact &amp; Grievance page.
+</p>
+<p>
+  We will review and update our practices as applicable
+  child data protection requirements come into force.
+</p>
 
       <h2>8. Cookies and Authentication</h2>
       <p>
@@ -170,15 +174,21 @@ function PrivacyPolicy() {
 
       <h2>9. Advertising and Analytics</h2>
       <p>
-        Instant Percentage may introduce advertising or
-        analytics services in the future to support website
-        operations and understand website usage.
+       Instant Percentage may display advertisements to support
+       the operation and maintenance of the website.
       </p>
       <p>
-        We will update this Privacy Policy when such services
-        are activated, including information about relevant
-        cookies, data collection and available choices.
+       We may use third-party advertising services, such as
+       Google AdSense, in the future. These services may use
+       cookies or similar technologies to display advertisements,
+       measure advertising performance and provide relevant ads.
       </p>
+      <p>
+      When advertising or analytics services are activated,
+      we will provide information about the services used,
+      relevant data collection practices and available
+      privacy choices.
+     </p>
 
       <h2>10. Data Security</h2>
       <p>
@@ -192,25 +202,30 @@ function PrivacyPolicy() {
       </p>
 
       <h2>11. Data Retention and Account Deletion</h2>
-      <p>
-        We retain information for as long as reasonably
-        necessary to provide our services, maintain security,
-        meet legal obligations and resolve disputes.
-      </p>
-      <p>
-        Users may request account deletion through the
-        available account deletion feature.
-      </p>
-      <p>
-        Certain community contributions may remain available
-        in anonymised form after account deletion, where
-        applicable to our deletion procedures.
-      </p>
-      <p>
-        Some information may be retained where required
-        by law or necessary for legitimate security and
-        operational purposes.
-      </p>
+<p>
+  We retain personal information for as long as reasonably
+  necessary to provide our services, maintain security,
+  comply with applicable legal obligations and resolve disputes.
+</p>
+<p>
+  Users can request account deletion through the account
+  deletion feature available on our website.
+</p>
+<p>
+  When an account is deleted, personal account information
+  is deleted or anonymised according to our deletion
+  procedures, subject to applicable legal requirements.
+</p>
+<p>
+  Certain community questions or answers may remain visible
+  in anonymised form after account deletion. These contributions
+  will no longer be displayed as belonging to the deleted account.
+</p>
+<p>
+  Information that must be retained under applicable law
+  or for legitimate security purposes may be retained
+  for the required period.
+</p>
 
       <h2>12. Your Privacy Rights</h2>
       <p>
@@ -253,8 +268,11 @@ function PrivacyPolicy() {
       <p>
         <strong>Website:</strong> Instant Percentage
       </p>
-      <p>
-        <strong>Email:</strong> [Insert your official contact email before launch]
+     <p>
+      <strong>Email:</strong>{" "}
+      <a href="mailto:instantpercentage.contact@gmail.com">
+       instantpercentage.contact@gmail.com
+      </a>
       </p>
     </div>
   );

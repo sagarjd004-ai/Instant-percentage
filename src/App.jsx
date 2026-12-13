@@ -15,7 +15,7 @@ import MarksPercentage from "./calculators/MarksPercentage";
 import DecimalToPercentage from "./calculators/DecimalToPercentage";
 import FractionToPercentage from "./calculators/FractionToPercentage";
 import FindOriginalNumber from "./calculators/FindOriginalNumber";
-import SuccessivePercentage from "./calculators/SuccessivePercentage";
+import SuccessivePercentage from "./calculators/SuccessivePercentage-temp";
 import IncomeSavings from "./calculators/IncomeSavings";
 import PercentageDifference from "./calculators/PercentageDifference";
 import QuestionSolver from "./calculators/QuestionSolver";

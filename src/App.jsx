@@ -202,19 +202,17 @@ function App() {
  
       <header className="site-header">
       <div className="header-content">
-      <img
-      src="/instant-percentage-logo.png"
-      alt="Instant Percentage"
-      className="site-logo"
-     />
+        <div className="header-brand">
+  <img
+    src="/instant-percentage-logo.png"
+    alt="Instant Percentage"
+    className="site-logo"
+  />
 
-     <div className="header-tagline">
-      <h2>Instant Percentage</h2>
-     </div>
-          <p>
-            Calculate percentages, discounts, tax, marks
-            and more with simple step-by-step solutions.
-          </p>
+  <div className="header-tagline">
+    <h2>Instant Percentage</h2>
+  </div>
+</div>
           
           <AdminDashboardLink />
          
@@ -339,11 +337,7 @@ function App() {
       {/* Question Search at Top */}
       <QuestionSearch />
 
-      {/* Student Question Submission */}
-     <section className="student-submission-section">
-     <StudentQuestionForm />
-     </section>
-
+     
      {/* Ask the Community */}
      <CommunityQuestions />
 

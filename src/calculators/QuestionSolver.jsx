@@ -2290,9 +2290,6 @@ if (
   return (
     <div className="question-solver">
 
-     <p className="solver-description">
-     Enter a percentage question in your own words and get a step-by-step solution.
-    </p>
       <textarea
         value={question}
         onChange={(event) =>

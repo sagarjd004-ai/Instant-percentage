@@ -61,7 +61,7 @@ function CommunityQuestionForm({ onQuestionSubmitted }) {
       className="community-question-form"
       onSubmit={handleSubmit}
     >
-      <h3>Ask a Maths Question</h3>
+      <h3>Ask a percentage Question</h3>
 
       <label>Question Title</label>
       <input

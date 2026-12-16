@@ -3,7 +3,13 @@ import { useEffect, useState, useRef} from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "./lib/supabase.js";
 
-import "mathlive";
+import { lazy, Suspense } from "react";
+
+const MathLiveLoader = lazy(() =>
+  import("mathlive").then(() => ({
+    default: () => null
+  }))
+);
 import "katex/dist/katex.min.css";
 import katex from "katex";
 
@@ -277,8 +283,11 @@ const submitCommunityAnswer = async (e) => {
 
    <label>Write Your Mathematical Solution</label>
 
-
 <label>Mathematical Solution</label>
+
+<Suspense fallback={<p>Loading mathematical editor...</p>}>
+  <MathLiveLoader />
+</Suspense>
 
 {mathSteps.map((step, index) => (
   <div className="math-step-field" key={index}>

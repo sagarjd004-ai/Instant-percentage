@@ -1,42 +1,41 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { supabase } from "./lib/supabase.js";
 import "./App.css";
 import { Routes, Route, Link } from "react-router-dom";
-import QuestionDetail from "./QuestionDetail";
-import MySubmissions from "./MySubmissions";
+const QuestionDetail = lazy(() => import("./QuestionDetail"));
+const MySubmissions = lazy(() => import("./MySubmissions"));
 
-import PercentageOfNumber from "./calculators/PercentageOfNumber";
-import PercentageIncrease from "./calculators/PercentageIncrease";
-import PercentageDecrease from "./calculators/PercentageDecrease";
-import DiscountCalculator from "./calculators/DiscountCalculator";
-import TaxCalculator from "./calculators/TaxCalculator";
-import ProfitLoss from "./calculators/ProfitLoss";
-import MarksPercentage from "./calculators/MarksPercentage";
-import DecimalToPercentage from "./calculators/DecimalToPercentage";
-import FractionToPercentage from "./calculators/FractionToPercentage";
-import FindOriginalNumber from "./calculators/FindOriginalNumber";
-import SuccessivePercentage from "./calculators/SuccessivePercentage-temp";
-import IncomeSavings from "./calculators/IncomeSavings";
-import PercentageDifference from "./calculators/PercentageDifference";
+
+const PercentageOfNumber = lazy(() => import("./calculators/PercentageOfNumber"));
+const PercentageIncrease = lazy(() => import("./calculators/PercentageIncrease"));
+const PercentageDecrease = lazy(() => import("./calculators/PercentageDecrease"));
+const DiscountCalculator = lazy(() => import("./calculators/DiscountCalculator"));
+const TaxCalculator = lazy(() => import("./calculators/TaxCalculator"));
+const ProfitLoss = lazy(() => import("./calculators/ProfitLoss"));
+const MarksPercentage = lazy(() => import("./calculators/MarksPercentage"));
+const DecimalToPercentage = lazy(() => import("./calculators/DecimalToPercentage"));
+const FractionToPercentage = lazy(() => import("./calculators/FractionToPercentage"));
+const FindOriginalNumber = lazy(() => import("./calculators/FindOriginalNumber"));
+const SuccessivePercentage = lazy(() => import("./calculators/SuccessivePercentage-temp"));
+const IncomeSavings = lazy(() => import("./calculators/IncomeSavings"));
+const PercentageDifference = lazy(() => import("./calculators/PercentageDifference"));
+
 import QuestionSolver from "./calculators/QuestionSolver";
 import QuestionSelector from "./components/QuestionSelector";
-import PracticeQuestions from "./PracticeQuestions";
-import AdminDashboard from "./AdminDashboard";
+const AdminDashboard = lazy(() => import("./AdminDashboard"));
 import AdminDashboardLink from "./AdminDashboardLink";
-import QuestionSearch from "./QuestionSearch";
-import StudentQuestionForm from "./StudentQuestionForm";
 import CommunityQuestions from "./CommunityQuestions";
-import CommunityQuestionDetail from "./CommunityQuestionDetail";
-import CommunityPage from "./CommunityPage";
-import CommunityReportsAdmin from "./CommunityReportsAdmin";
+const CommunityQuestionDetail = lazy(() => import("./CommunityQuestionDetail"));
+const CommunityPage = lazy(() => import("./CommunityPage"));
+const CommunityReportsAdmin = lazy(() => import("./CommunityReportsAdmin"));
+
 import InternationalSettings from "./components/InternationalSettings";
-import GuidedCalculator from "./components/GuidedCalculator";
-import Auth from "./auth.jsx";
-import TermsAndConditions from "./TermsAndConditions";
-import PrivacyPolicy from "./PrivacyPolicy";
-import CommunityGuidelines from "./CommunityGuidelines";
-import ContactGrievance from "./ContactGrievance";
-import CookieAdvertisingPolicy from "./CookieAdvertisingPolicy";
+const Auth = lazy(() => import("./auth.jsx"));
+const TermsAndConditions = lazy(() => import("./TermsAndConditions"));
+const PrivacyPolicy = lazy(() => import("./PrivacyPolicy"));
+const CommunityGuidelines = lazy(() => import("./CommunityGuidelines"));
+const ContactGrievance = lazy(() => import("./ContactGrievance"));
+const CookieAdvertisingPolicy = lazy(() => import("./CookieAdvertisingPolicy"));
 
 function App() {
   const [showAuth, setShowAuth] = useState(false);
@@ -140,7 +139,8 @@ function App() {
   };
 
   return (
-     <Routes>
+  <Suspense fallback={<p>Loading page...</p>}>
+    <Routes>
 
     <Route
       path="/terms-and-conditions"
@@ -313,10 +313,14 @@ function App() {
           />
         </section>
         
+       
         {/* Selected Calculator */}
         <section className="calculator-area">
-          {renderCalculator()}
+        <Suspense fallback={<p className="calculator-loading">Loading calculator...</p>}>
+        {renderCalculator()}
+        </Suspense>
         </section>
+
          
          {/* Ask Your Own Question */}
       <section className="question-solver-area">
@@ -334,8 +338,7 @@ function App() {
   />
 </section>
          
-      {/* Question Search at Top */}
-      <QuestionSearch />
+     
 
      
      {/* Ask the Community */}
@@ -379,8 +382,9 @@ function App() {
    </div>
   }
 />
-  </Routes>
-  );
+     </Routes>
+  </Suspense>
+);
 }
 
 

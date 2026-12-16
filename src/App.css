@@ -4930,3 +4930,8 @@ body,
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* Add space between header and Country/Region section */
+.main-content .top-settings {
+  margin-top: 30px !important;
+}

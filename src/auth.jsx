@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { supabase } from "./lib/supabase.js";
-export default function Auth({ initialMode = "signup" }) {
+export default function Auth({
+  initialMode = "signup",
+  onPasswordRecovery
+}) {
  const [mode, setMode] = useState(initialMode || "signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,10 +40,12 @@ export default function Auth({ initialMode = "signup" }) {
   setUser(session?.user ?? null);
 
   if (event === "PASSWORD_RECOVERY") {
-    setIsRecoveryMode(true);
-    setResetMode(false);
-    setMessage("Please enter your new password.");
-  }
+  setIsRecoveryMode(true);
+  setResetMode(false);
+  setMessage("Please enter your new password.");
+
+  onPasswordRecovery?.();
+}
 });
 
   return () => {
@@ -308,7 +313,7 @@ return (
 {isRecoveryMode ? (
   <form className="auth-form" onSubmit={handleUpdatePassword}>
     <p className="auth-subtitle">
-      Enter your new password below.
+      Create a New Password.
     </p>
 
     <div className="auth-field">

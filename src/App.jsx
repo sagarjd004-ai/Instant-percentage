@@ -282,19 +282,23 @@ function App() {
 </div>
         </div>
       </header>
+      <section
+  className="auth-section"
+  style={{ display: showAuth ? "block" : "none" }}
+>
+  <button
+    type="button"
+    onClick={() => setShowAuth(false)}
+  >
+    Back to calculators
+  </button>
 
-            {showAuth && (
-        <section className="auth-section">
-          <button
-            type="button"
-            onClick={() => setShowAuth(false)}
-          >
-            Back to calculators
-          </button>
-
-          <Auth initialMode={authMode} />
-        </section>
-      )}
+  <Auth
+    initialMode={authMode}
+    onPasswordRecovery={() => setShowAuth(true)}
+  />
+</section>
+      
 
      
 

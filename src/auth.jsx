@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { supabase } from "./lib/supabase.js";
 export default function Auth({
   initialMode = "signup",
-  onPasswordRecovery
+  onPasswordRecovery,
+  onPasswordRecoveryComplete
 }) {
  const [mode, setMode] = useState(initialMode || "signup");
   const [email, setEmail] = useState("");
@@ -73,7 +74,7 @@ async function handlePasswordReset(event) {
   }
 }
   
- async function handleUpdatePassword(event) {
+async function handleUpdatePassword(event) {
   event.preventDefault();
   setLoading(true);
   setMessage("");
@@ -85,10 +86,19 @@ async function handlePasswordReset(event) {
 
     if (error) throw error;
 
+    // Sign out after successfully changing the password
+    await supabase.auth.signOut();
+
     setIsRecoveryMode(false);
     setResetMode(false);
     setPassword("");
-    setMessage("Your password has been updated successfully. Please sign in.");
+
+    // Notify App.jsx that password recovery is complete
+    onPasswordRecoveryComplete?.();
+
+    setMessage(
+      "Your password has been updated successfully. Please sign in with your new password."
+    );
   } catch (error) {
     setMessage(error.message || "Unable to update password.");
   } finally {

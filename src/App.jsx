@@ -41,7 +41,7 @@ function App() {
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState("signup");
   const [currentUser, setCurrentUser] = useState(null);
-  
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   useEffect(() => {
   // Check the current login session
@@ -219,9 +219,11 @@ function App() {
         <div className="account-actions">
   {currentUser ? (
     <>
-      <span className="account-welcome">
-        Welcome, {currentUser.user_metadata?.display_name || currentUser.email}
-      </span>
+      {!isPasswordRecovery && (
+  <span className="account-welcome">
+    Welcome, {currentUser.user_metadata?.display_name || currentUser.email}
+  </span>
+)}
         
        <button
        className="account-signup-button"
@@ -294,9 +296,15 @@ function App() {
   </button>
 
   <Auth
-    initialMode={authMode}
-    onPasswordRecovery={() => setShowAuth(true)}
-  />
+  initialMode={authMode}
+  onPasswordRecovery={() => {
+    setIsPasswordRecovery(true);
+    setShowAuth(true);
+  }}
+  onPasswordRecoveryComplete={() => {
+    setIsPasswordRecovery(false);
+  }}
+/>
 </section>
       
 

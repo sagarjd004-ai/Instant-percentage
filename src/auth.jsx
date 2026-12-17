@@ -89,9 +89,10 @@ async function handleUpdatePassword(event) {
     // Sign out after successfully changing the password
     await supabase.auth.signOut();
 
-    setIsRecoveryMode(false);
-    setResetMode(false);
-    setPassword("");
+   setIsRecoveryMode(false);
+setResetMode(false);
+setMode("login");
+setPassword("");
 
     // Notify App.jsx that password recovery is complete
     onPasswordRecoveryComplete?.();

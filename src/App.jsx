@@ -295,7 +295,8 @@ function App() {
     Back to calculators
   </button>
 
-  <Auth
+ <Auth
+  key={authMode}
   initialMode={authMode}
   onPasswordRecovery={() => {
     setIsPasswordRecovery(true);
@@ -365,7 +366,7 @@ function App() {
       </main>
 <footer className="site-footer">
   <p>
-    © {new Date().getFullYear()} Percentage Solver
+    © {new Date().getFullYear()} instant Percentage
   </p>
 
   <div className="footer-links">

@@ -4935,3 +4935,31 @@ body,
 .main-content .top-settings {
   margin-top: 30px !important;
 }
+
+/* Signup consent checkbox */
+.auth-consent {
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.auth-consent label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+}
+
+.auth-consent input[type="checkbox"] {
+  margin-top: 4px;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.auth-consent a {
+  color: #2563eb;
+  text-decoration: underline;
+}

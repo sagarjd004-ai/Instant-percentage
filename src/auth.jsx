@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "./lib/supabase.js";
+import { Link } from "react-router-dom";
 export default function Auth({
   initialMode = "signup",
   onPasswordRecovery,
@@ -19,9 +20,60 @@ export default function Auth({
   const [newDisplayName, setNewDisplayName] = useState("");
   const [showDeleteForm, setShowDeleteForm] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
-  const [isRecoveryMode, setIsRecoveryMode] = useState(false);
+  const [googleDeleteReady, setGoogleDeleteReady] = useState(false);
+  const [googleDeleteChallengeId, setGoogleDeleteChallengeId] = useState("");
+  const hasGoogleIdentity = user?.identities?.some(
+  (identity) => identity.provider === "google"
+);
 
-  useEffect(() => {
+const hasEmailIdentity = user?.identities?.some(
+  (identity) => identity.provider === "email"
+);
+  const [isRecoveryMode, setIsRecoveryMode] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
+
+ 
+useEffect(() => {
+  function processPendingGoogleDeletion(sessionUser) {
+    const pendingDeletion = sessionStorage.getItem(
+      "pending_google_account_deletion"
+    );
+
+    if (!pendingDeletion || !sessionUser) return;
+
+    try {
+      const request = JSON.parse(pendingDeletion);
+
+      if (Date.now() > request.expiresAt) {
+        sessionStorage.removeItem("pending_google_account_deletion");
+        setMessage(
+          "Google verification expired. Please start account deletion again."
+        );
+      } else if (sessionUser.id !== request.userId) {
+        sessionStorage.removeItem("pending_google_account_deletion");
+        setGoogleDeleteReady(false);
+        setGoogleDeleteChallengeId("");
+        setMessage(
+          "The selected Google account does not match this account. No account was deleted."
+        );
+      } else {
+        sessionStorage.removeItem("pending_google_account_deletion");
+        setGoogleDeleteChallengeId(request.challengeId);
+        setGoogleDeleteReady(true);
+        setShowDeleteForm(true);
+        setMessage(
+          "Google verification completed. Review the details and confirm deletion below."
+        );
+      }
+    } catch (error) {
+      console.error("Google deletion verification state error:", error);
+      sessionStorage.removeItem("pending_google_account_deletion");
+      setMessage(
+        "Unable to verify the deletion request. Please start again."
+      );
+    }
+  }
+
   async function checkUser() {
     const { data, error } = await supabase.auth.getSession();
 
@@ -31,28 +83,82 @@ export default function Auth({
     }
 
     setUser(data.session?.user ?? null);
+    processPendingGoogleDeletion(data.session?.user ?? null);
   }
 
   checkUser();
 
- const {
-  data: { subscription },
-} = supabase.auth.onAuthStateChange((event, session) => {
-  setUser(session?.user ?? null);
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((event, session) => {
+    setUser(session?.user ?? null);
 
-  if (event === "PASSWORD_RECOVERY") {
-  setIsRecoveryMode(true);
-  setResetMode(false);
-  setMessage("Please enter your new password.");
+    if (event === "PASSWORD_RECOVERY") {
+      setIsRecoveryMode(true);
+      setResetMode(false);
+      setMessage("Please enter your new password.");
+      onPasswordRecovery?.();
+    }
 
-  onPasswordRecovery?.();
-}
-});
+    if (event === "SIGNED_OUT") {
+      setGoogleDeleteReady(false);
+      setGoogleDeleteChallengeId("");
+    }
+
+    if (event === "SIGNED_IN" && session?.user) {
+      processPendingGoogleDeletion(session.user);
+
+      // Record Google signup consent independently of account deletion.
+      setTimeout(async () => {
+        try {
+          const pendingConsent = sessionStorage.getItem(
+            "pending_google_consent"
+          );
+
+          if (!pendingConsent) return;
+
+          const consent = JSON.parse(pendingConsent);
+
+          if (Date.now() > consent.expires_at) {
+            sessionStorage.removeItem("pending_google_consent");
+            return;
+          }
+
+          const { data: existingConsent, error: checkError } =
+            await supabase
+              .from("user_consents")
+              .select("id")
+              .eq("user_id", session.user.id)
+              .eq("consent_version", consent.consent_version)
+              .maybeSingle();
+
+          if (checkError) throw checkError;
+
+          if (!existingConsent) {
+            const { error } = await supabase
+              .from("user_consents")
+              .insert({
+                user_id: session.user.id,
+                consent_version: consent.consent_version,
+                accepted_at: consent.consent_accepted_at,
+              });
+
+            if (error) throw error;
+          }
+
+          sessionStorage.removeItem("pending_google_consent");
+        } catch (error) {
+          console.error("Google consent recording failed:", error);
+        }
+      });
+    }
+  });
 
   return () => {
     subscription.unsubscribe();
   };
 }, []);
+
 
 async function handlePasswordReset(event) {
   event.preventDefault();
@@ -74,6 +180,7 @@ async function handlePasswordReset(event) {
   }
 }
   
+
 async function handleUpdatePassword(event) {
   event.preventDefault();
   setLoading(true);
@@ -86,15 +193,14 @@ async function handleUpdatePassword(event) {
 
     if (error) throw error;
 
-    // Sign out after successfully changing the password
-    await supabase.auth.signOut();
+    // Clear the local session after the password is changed.
+    await supabase.auth.signOut({ scope: "local" });
 
-   setIsRecoveryMode(false);
-setResetMode(false);
-setMode("login");
-setPassword("");
+    setIsRecoveryMode(false);
+    setResetMode(false);
+    setMode("login");
+    setPassword("");
 
-    // Notify App.jsx that password recovery is complete
     onPasswordRecoveryComplete?.();
 
     setMessage(
@@ -107,11 +213,27 @@ setPassword("");
   }
 }
 
-  async function handleGoogleSignIn() {
+ async function handleGoogleSignIn() {
+  if (mode === "signup" && !consentAccepted) {
+    setMessage("Please accept the Terms, Privacy Policy and Community Guidelines to continue.");
+    return;
+  }
+
   setLoading(true);
   setMessage("");
 
   try {
+    if (mode === "signup") {
+     sessionStorage.setItem(
+  "pending_google_consent",
+  JSON.stringify({
+    consent_version: "1.0",
+    consent_accepted_at: new Date().toISOString(),
+    expires_at: Date.now() + 10 * 60 * 1000,
+  })
+);
+    }
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -121,14 +243,23 @@ setPassword("");
 
     if (error) throw error;
   } catch (error) {
+    sessionStorage.removeItem("pending_google_consent");
     setMessage(error.message || "Google sign-in failed.");
     setLoading(false);
   }
 }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setLoading(true);
+
+
+ async function handleSubmit(event) {
+  event.preventDefault();
+
+  if (mode === "signup" && !consentAccepted) {
+    setMessage("Please accept the Terms, Privacy Policy and Community Guidelines to continue.");
+    return;
+  }
+
+  setLoading(true);
     setMessage("");
 
     try {
@@ -136,11 +267,14 @@ setPassword("");
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: {
-           data: {
-          display_name: displayName,
-          },
-          },
+         options: {
+         data: {
+         display_name: displayName,
+         consent_accepted: true,
+         consent_accepted_at: new Date().toISOString(),
+         consent_version: "1.0",
+         },
+         },
          
         });
 
@@ -182,6 +316,9 @@ setPassword("");
     if (error) {
       setMessage(error.message);
     } else {
+      sessionStorage.removeItem("pending_google_account_deletion");
+      setGoogleDeleteReady(false);
+      setGoogleDeleteChallengeId("");
       setUser(null);
       setMessage("You have signed out.");
       setEmail("");
@@ -192,16 +329,56 @@ setPassword("");
   }
 
 
+async function completeAccountDeletion(challengeId) {
+  const { data, error } = await supabase.functions.invoke(
+    "dynamic-handler",
+    {
+      body: { challengeId },
+    }
+  );
+
+  if (error) throw error;
+
+  if (data?.success !== true) {
+    throw new Error(data?.error || "Account deletion failed.");
+  }
+
+  await supabase.auth.signOut({ scope: "local" });
+
+  setUser(null);
+  setProfile(null);
+  setDeletePassword("");
+  setShowDeleteForm(false);
+  setEditMode(false);
+  setGoogleDeleteReady(false);
+  setGoogleDeleteChallengeId("");
+  setMessage("Your account has been deleted successfully.");
+}
+
 async function handleDeleteAccount(event) {
   event.preventDefault();
 
-  if (!deletePassword) {
+  if (!user?.id || !user?.email) {
+    setMessage("Unable to verify your account. Please sign in again.");
+    return;
+  }
+
+  if (hasEmailIdentity && !deletePassword) {
     setMessage("Please enter your password.");
     return;
   }
 
+  if (!hasEmailIdentity && !hasGoogleIdentity) {
+    setMessage("Unable to verify your account. Please sign in again.");
+    return;
+  }
+
+  const isGoogleOnly = !hasEmailIdentity && hasGoogleIdentity;
+
   const confirmed = window.confirm(
-    "Are you sure you want to permanently delete your account? This cannot be undone."
+    isGoogleOnly
+      ? "You will be redirected to Google to verify your account. Continue?"
+      : "Are you sure you want to permanently delete your account? This cannot be undone."
   );
 
   if (!confirmed) return;
@@ -210,47 +387,103 @@ async function handleDeleteAccount(event) {
   setMessage("");
 
   try {
-    // Verify the user's current password first.
-    const { error: signInError } =
-      await supabase.auth.signInWithPassword({
-        email: user.email,
-        password: deletePassword,
-      });
+    // Create a server-side, short-lived challenge tied to this current session.
+    const { data: challengeId, error: challengeError } =
+      await supabase.rpc("begin_account_deletion");
 
-    if (signInError) {
-      throw new Error("Incorrect password. Account was not deleted.");
+    if (challengeError) throw challengeError;
+
+    if (!challengeId || typeof challengeId !== "string") {
+      throw new Error("Unable to start secure account verification. Please try again.");
     }
 
-    // Call the secure Supabase Edge Function.
-    const { data, error } = await supabase.functions.invoke(
-      "dynamic-handler",
-      {
-        method: "POST",
+    if (hasEmailIdentity) {
+      // Email/password accounts must prove control of their password again.
+      const { data: authData, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: user.email,
+          password: deletePassword,
+        });
+
+      if (signInError) {
+        throw new Error("Incorrect password. Account was not deleted.");
       }
+
+      if (authData.user?.id !== user.id) {
+        throw new Error(
+          "Account verification failed. Please sign in again."
+        );
+      }
+
+      // The server checks that this is a new session created after the challenge.
+      await completeAccountDeletion(challengeId);
+      return;
+    }
+
+    // Google-only accounts complete a separate OAuth round-trip.
+    // The returned user must match the original account. A final confirmation
+    // is required after the redirect before the deletion endpoint is called.
+    sessionStorage.setItem(
+      "pending_google_account_deletion",
+      JSON.stringify({
+        challengeId,
+        userId: user.id,
+        expiresAt: Date.now() + 5 * 60 * 1000,
+      })
     );
 
-    if (error) throw error;
-    if (!data?.success) {
-      throw new Error(data?.error || "Account deletion failed.");
+    const { error: googleError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin,
+        queryParams: {
+          prompt: "select_account",
+        },
+      },
+    });
+
+    if (googleError) {
+      sessionStorage.removeItem("pending_google_account_deletion");
+      throw googleError;
     }
-
-    await supabase.auth.signOut();
-
-    setUser(null);
-    setProfile(null);
-    setDeletePassword("");
-    setShowDeleteForm(false);
-    setEditMode(false);
-    setMessage("Your account has been deleted successfully.");
-   } catch (error) {
-    setMessage(error.message || "Unable to delete your account.");
-   } finally {
+  } catch (error) {
+    sessionStorage.removeItem("pending_google_account_deletion");
+    setMessage(error.message || "Unable to verify or delete your account.");
+  } finally {
     setLoading(false);
-   }
-   }
+  }
+}
 
-   
-  async function handleProfileUpdate(event) {
+async function handleConfirmGoogleDeletion(event) {
+  event.preventDefault();
+
+  if (!googleDeleteReady || !googleDeleteChallengeId || !user?.id) {
+    setMessage("Google verification is missing or expired. Please start again.");
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "This will permanently delete your account. This action cannot be undone. Continue?"
+  );
+
+  if (!confirmed) return;
+
+  setLoading(true);
+  setMessage("");
+
+  try {
+    await completeAccountDeletion(googleDeleteChallengeId);
+  } catch (error) {
+    setMessage(error.message || "Unable to delete your account.");
+    setGoogleDeleteReady(false);
+    setGoogleDeleteChallengeId("");
+  } finally {
+    setLoading(false);
+  }
+}
+
+
+async function handleProfileUpdate(event) {
   event.preventDefault();
 
   if (!newDisplayName.trim()) {
@@ -431,10 +664,41 @@ return (
         />
       </div>
 
+           {mode === "signup" && (
+        <div className="auth-consent">
+          <label>
+            <input
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(event) =>
+                setConsentAccepted(event.target.checked)
+              }
+            />
+
+            <span>
+              I have read and agree to the{" "}
+              <Link to="/terms-and-conditions">
+                Terms & Conditions
+              </Link>
+              ,{" "}
+              <Link to="/privacy-policy">
+                Privacy Policy
+              </Link>
+              {" "}and{" "}
+              <Link to="/community-guidelines">
+                Community Guidelines
+              </Link>
+              . I consent to the collection and processing of my
+              personal data as explained in the Privacy Policy.
+            </span>
+          </label>
+        </div>
+      )}
+
       <button
         className="auth-primary-button"
         type="submit"
-        disabled={loading}
+        disabled={loading || (mode === "signup" && !consentAccepted)}
       >
         {loading
           ? "Please wait..."
@@ -447,14 +711,14 @@ return (
         <span>or</span>
       </div>
 
-      <button
-        className="auth-google-button"
-        type="button"
-        onClick={handleGoogleSignIn}
-        disabled={loading}
-      >
-        Continue with Google
-      </button>
+     <button
+  className="auth-google-button"
+  type="button"
+  onClick={handleGoogleSignIn}
+  disabled={loading || (mode === "signup" && !consentAccepted)}
+>
+  Continue with Google
+</button>
 
       {mode === "login" && (
         <button
@@ -477,11 +741,12 @@ return (
         <button
           className="auth-toggle-button"
           type="button"
-          onClick={() => {
-            setMode(mode === "signup" ? "login" : "signup");
-            setMessage("");
-            setDisplayName("");
-          }}
+         onClick={() => {
+  setMode(mode === "signup" ? "login" : "signup");
+  setMessage("");
+  setDisplayName("");
+  setConsentAccepted(false);
+}}
         >
           {mode === "signup" ? "Sign In" : "Sign Up"}
         </button>
@@ -576,6 +841,9 @@ return (
       onClick={() => {
         setShowDeleteForm(true);
         setDeletePassword("");
+        setGoogleDeleteReady(false);
+        setGoogleDeleteChallengeId("");
+        sessionStorage.removeItem("pending_google_account_deletion");
         setMessage("");
       }}
       disabled={loading}
@@ -584,7 +852,14 @@ return (
     </button>
 
     {showDeleteForm && (
-      <form className="auth-form" onSubmit={handleDeleteAccount}>
+      <form
+        className="auth-form"
+        onSubmit={
+          !hasEmailIdentity && googleDeleteReady
+            ? handleConfirmGoogleDeletion
+            : handleDeleteAccount
+        }
+      >
         <h3>Confirm Account Deletion</h3>
 
         <p>
@@ -594,32 +869,51 @@ return (
           may also remain anonymously. This action cannot be undone.
         </p>
 
-        <div className="auth-field">
-          <input
-            id="delete-password"
-            type="password"
-            placeholder="Current password"
-            value={deletePassword}
-            onChange={(event) => setDeletePassword(event.target.value)}
-            required
-            autoComplete="current-password"
-          />
-        </div>
+       {hasEmailIdentity && (
+  <div className="auth-field">
+    <input
+      id="delete-password"
+      type="password"
+      placeholder="Current password"
+      value={deletePassword}
+      onChange={(event) => setDeletePassword(event.target.value)}
+      required
+      autoComplete="current-password"
+    />
+  </div>
+)}
+
+{!hasEmailIdentity && hasGoogleIdentity && (
+  <p>
+    {googleDeleteReady
+      ? "Google account verification is complete. Click below and confirm once more to permanently delete your account."
+      : "You will be redirected to Google to select and verify the account. You must confirm deletion again after returning."}
+  </p>
+)}
 
         <button
           className="delete-account-button"
           type="submit"
           disabled={loading}
         >
-          {loading ? "Deleting..." : "Confirm Delete Account"}
+          {loading
+            ? "Please wait..."
+            : !hasEmailIdentity && googleDeleteReady
+              ? "Confirm Permanent Deletion"
+              : !hasEmailIdentity
+                ? "Continue with Google Verification"
+                : "Confirm Delete Account"}
         </button>
 
         <button
           className="auth-text-button"
           type="button"
           onClick={() => {
+            sessionStorage.removeItem("pending_google_account_deletion");
             setShowDeleteForm(false);
             setDeletePassword("");
+            setGoogleDeleteReady(false);
+            setGoogleDeleteChallengeId("");
             setMessage("");
           }}
           disabled={loading}

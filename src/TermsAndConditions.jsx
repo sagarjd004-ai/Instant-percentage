@@ -7,7 +7,7 @@ function TermsAndConditions() {
       <h1>Terms &amp; Conditions</h1>
 
       <p>
-        <strong>Effective date:</strong> 13 December 2026
+        <strong>Effective date:</strong> 18 December 2026
       </p>
 
       <h2>1. Acceptance of Terms</h2>

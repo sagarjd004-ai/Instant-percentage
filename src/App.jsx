@@ -20,7 +20,7 @@ const SuccessivePercentage = lazy(() => import("./calculators/SuccessivePercenta
 const IncomeSavings = lazy(() => import("./calculators/IncomeSavings"));
 const PercentageDifference = lazy(() => import("./calculators/PercentageDifference"));
 
-import QuestionSolver from "./calculators/QuestionSolver";
+// import QuestionSolver from "./calculators/QuestionSolver";
 import QuestionSelector from "./components/QuestionSelector";
 const AdminDashboard = lazy(() => import("./AdminDashboard"));
 import AdminDashboardLink from "./AdminDashboardLink";
@@ -334,24 +334,6 @@ function App() {
         </Suspense>
         </section>
 
-         
-         {/* Ask Your Own Question */}
-      <section className="question-solver-area">
-      <div className="section-title">
-      <h2>Ask Your Own Question</h2>
-      <p>
-      Type a simple percentage question and get
-      the answer with steps.
-      </p>
-     </div>
-
-  <QuestionSolver
-    selectedCountry={selectedCountry}
-    selectedQuestionType={selectedQuestionType}
-  />
-</section>
-         
-     
 
      
      {/* Ask the Community */}

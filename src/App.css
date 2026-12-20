@@ -4963,3 +4963,38 @@ body,
   color: #2563eb;
   text-decoration: underline;
 }
+
+/* Compact FAQ Section */
+.faq-section {
+  max-width: 850px;
+  margin: 25px auto;
+  padding: 16px;
+}
+
+.faq-section h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.faq-item {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+}
+
+.faq-item h3 {
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+
+.faq-item p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .faq-section {
+    padding: 12px;
+    margin: 18px auto;
+  }
+}

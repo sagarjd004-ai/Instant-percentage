@@ -343,7 +343,58 @@ function App() {
       {/* <section className="practice-section">
         <PracticeQuestions />
       </section> */}
+     
+     {/* Frequently Asked Questions */}
+<section className="faq-section">
+  <h2>Frequently Asked Questions</h2>
 
+  <div className="faq-item">
+    <h3>How do I calculate a percentage of a number?</h3>
+    <p>
+      Multiply the number by the percentage and divide the result by 100.
+      For example, 20% of 500 is (500 × 20) ÷ 100 = 100.
+    </p>
+  </div>
+
+  <div className="faq-item">
+    <h3>How do I calculate percentage increase?</h3>
+    <p>
+      Subtract the original value from the new value, divide the difference
+      by the original value, and multiply by 100.
+    </p>
+  </div>
+
+  <div className="faq-item">
+    <h3>How do I calculate percentage decrease?</h3>
+    <p>
+      Subtract the new value from the original value, divide the difference
+      by the original value, and multiply by 100.
+    </p>
+  </div>
+
+  <div className="faq-item">
+    <h3>How do I calculate a discount?</h3>
+    <p>
+      Multiply the marked price by the discount percentage and divide by 100.
+      Subtract the discount amount from the marked price to find the final price.
+    </p>
+  </div>
+
+  <div className="faq-item">
+    <h3>How do I calculate my marks percentage?</h3>
+    <p>
+      Divide the marks obtained by the total possible marks and multiply by 100.
+    </p>
+  </div>
+
+  <div className="faq-item">
+    <h3>How do I calculate GST?</h3>
+    <p>
+      Multiply the taxable amount by the GST rate and divide by 100
+      to calculate the GST amount.
+    </p>
+  </div>
+</section>
         
       </main>
 <footer className="site-footer">

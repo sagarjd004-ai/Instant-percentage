@@ -1,7 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { supabase } from "./lib/supabase.js";
 import "./App.css";
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Link, useLocation } from "react-router-dom";
 const QuestionDetail = lazy(() => import("./QuestionDetail"));
 const MySubmissions = lazy(() => import("./MySubmissions"));
 
@@ -38,12 +38,50 @@ const ContactGrievance = lazy(() => import("./ContactGrievance"));
 const CookieAdvertisingPolicy = lazy(() => import("./CookieAdvertisingPolicy"));
 
 function App() {
+  const location = useLocation();
+useEffect(() => {
+  const privatePaths = [
+    "/admin",
+    "/my-submissions"
+  ];
+
+  const isPrivatePage = privatePaths.some(
+    (path) =>
+      location.pathname === path ||
+      location.pathname.startsWith(path + "/")
+  );
+
+  let canonical = document.querySelector(
+    'link[rel="canonical"]'
+  );
+
+  if (isPrivatePage) {
+    if (canonical) {
+      canonical.remove();
+    }
+    return;
+  }
+
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.setAttribute("rel", "canonical");
+    document.head.appendChild(canonical);
+  }
+
+  canonical.setAttribute(
+    "href",
+    `https://instantpercentage.com${location.pathname}`
+  );
+  
+}, [location.pathname]);
+
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState("signup");
   const [currentUser, setCurrentUser] = useState(null);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   useEffect(() => {
+  
   // Check the current login session
   supabase.auth.getSession().then(({ data, error }) => {
     if (error) {

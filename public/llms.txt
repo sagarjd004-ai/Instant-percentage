@@ -1,0 +1,29 @@
+
+# Instant Percentage
+
+> Instant Percentage is a free online percentage calculator website offering percentage calculations and step-by-step solutions.
+
+## Website
+
+- Homepage: https://instantpercentage.com/
+- Community: https://instantpercentage.com/community
+
+## Calculators
+
+The website provides tools for:
+- Percentage of a number
+- Percentage increase and decrease
+- Discount calculations
+- Tax and GST calculations
+- Profit and loss
+- Marks percentage
+- Decimal and fraction to percentage
+- Other percentage calculations
+
+## Audience
+
+Students, learners and anyone who needs help with percentage calculations.
+
+## Important
+
+Calculator results and explanations are provided to help users understand percentage calculations.
